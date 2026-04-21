@@ -1,401 +1,737 @@
-import React, { useState, useEffect } from 'react';
-import { Coffee, ShoppingCart, Send, Plus, Trash2, Clock, MapPin, Star, Home, Users, Phone, MapPinned, Globe, MessageCircle, Mail } from 'lucide-react';
+import React, { useMemo, useState } from "react";
+import {
+  Coffee,
+  ShoppingBag,
+  Plus,
+  Minus,
+  MapPin,
+  Clock3,
+  Star,
+  Phone,
+  Globe,
+  MessageCircle,
+  CheckCircle2,
+  ArrowRight,
+  Sparkles,
+  Store,
+  ChefHat,
+  Send,
+  Quote,
+} from "lucide-react";
 
-const MENU = [
-  { id: 1, nombre: 'Capuchino Italiano', precio: 28, desc: 'Espresso con leche vaporizada y mucha espuma.', img: '☕', categoria: 'bebida' },
-  { id: 2, nombre: 'Latte Vainilla', precio: 32, desc: 'Suave combinación de café, leche y esencia natural.', img: '🥛', categoria: 'bebida' },
-  { id: 3, nombre: 'Flat White', precio: 25, desc: 'Doble shot de espresso con una fina capa de leche.', img: '☕', categoria: 'bebida' },
-  { id: 4, nombre: 'Croissant de Mantequilla', precio: 18, desc: 'Hojaldre artesanal recién horneado.', img: '🥐', categoria: 'comida' },
-];
-
-const INFO_NEGOCIO = {
-  nombre: 'Café Artisan',
-  descripcion: 'Especialistas en café de specialty y repostería artesanal desde 2018.',
-  telefono: '+502 1234 5678',
-  email: 'hola@cafeartisan.com',
-  redes: {
-    instagram: 'cafeartisan',
-    facebook: 'CafeArtisanGT'
-  },
-  ubicaciones: [
-    { nombre: 'Centro Comercial Local', direccion: 'Av. Principal 123, Zona 10' },
-    { nombre: 'Plaza Las Americas', direccion: 'Blvd. Los Próceres, Zona 4' }
-  ],
-  horarios: '7:00 - 21:00'
+const BUSINESS = {
+  name: "Café Artisan",
+  tagline: "Pedidos rápidos, café excepcional",
+  description:
+    "Especialistas en café de especialidad, desayunos artesanales y experiencias acogedoras. Ordena desde tu celular y recoge en tienda o solicita por WhatsApp.",
+  whatsapp: "50212345678",
+  phone: "+502 1234 5678",
+  email: "hola@cafeartisan.com",
+  instagram: "cafeartisan",
+  facebook: "CafeArtisanGT",
+  hours: "Lun - Dom · 7:00 AM - 9:00 PM",
+  address: "Zona 10, Ciudad de Guatemala",
+  rating: 4.9,
+  reviews: 128,
 };
 
-function App() {
-  const [carrito, setCarrito] = useState([]);
-  const [abierto, setAbierto] = useState(false);
-  const [animacionInicial, setAnimacionInicial] = useState(false);
-  const [itemsAnimados, setItemsAnimados] = useState([]);
-  const [seccionActiva, setSeccionActiva] = useState('inicio');
+const MENU = [
+  {
+    id: 1,
+    name: "Capuchino Italiano",
+    price: 28,
+    category: "Bebidas",
+    badge: "Favorito",
+    description: "Espresso intenso con leche vaporizada y espuma cremosa.",
+    image:
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: 2,
+    name: "Latte Vainilla",
+    price: 32,
+    category: "Bebidas",
+    badge: "Nuevo",
+    description: "Café suave con leche cremosa y esencia natural de vainilla.",
+    image:
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: 3,
+    name: "Flat White",
+    price: 25,
+    category: "Bebidas",
+    badge: "Top",
+    description: "Doble shot de espresso con microespuma sedosa.",
+    image:
+      "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: 4,
+    name: "Croissant de Mantequilla",
+    price: 18,
+    category: "Panadería",
+    badge: "Artesanal",
+    description: "Hojaldre dorado, crujiente por fuera y suave por dentro.",
+    image:
+      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: 5,
+    name: "Toast de Aguacate",
+    price: 36,
+    category: "Desayunos",
+    badge: "Popular",
+    description: "Pan artesanal, aguacate fresco, semillas y toque cítrico.",
+    image:
+      "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: 6,
+    name: "Cheesecake de Frutos Rojos",
+    price: 30,
+    category: "Postres",
+    badge: "Chef",
+    description: "Cremoso, equilibrado y terminado con frutos rojos.",
+    image:
+      "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=80",
+  },
+];
 
-  useEffect(() => {
-    setAnimacionInicial(true);
-    let i = 0;
-    function animar() {
-      setItemsAnimados(prev => [...prev, i]);
-      i++;
-      if (i < MENU.length) setTimeout(animar, 150);
-    }
-    animar();
-  }, []);
+const TESTIMONIALS = [
+  {
+    id: 1,
+    name: "María G.",
+    text: "Todo llegó rápido y el pedido por WhatsApp fue facilísimo. El café increíble.",
+  },
+  {
+    id: 2,
+    name: "Andrés L.",
+    text: "La página se siente moderna y ordenar tarda menos de un minuto.",
+  },
+  {
+    id: 3,
+    name: "Sofía P.",
+    text: "Perfecto para ver el menú, precios y pedir sin estar preguntando por chat.",
+  },
+];
 
-  const total = carrito.reduce((sum, item) => sum + item.precio, 0);
+const CATEGORIES = ["Todos", "Bebidas", "Panadería", "Desayunos", "Postres"];
 
-  const agregarAlCarrito = (producto) => {
-    setCarrito([...carrito, { ...producto, key: Date.now() }]);
-  };
+export default function App() {
+  const [activeCategory, setActiveCategory] = useState("Todos");
+  const [cart, setCart] = useState([]);
+  const [customerName, setCustomerName] = useState("");
+  const [notes, setNotes] = useState("");
 
-  const eliminarDelCarrito = (key) => {
-    setCarrito(carrito.filter(item => item.key !== key));
-  };
+  const filteredMenu =
+    activeCategory === "Todos"
+      ? MENU
+      : MENU.filter((item) => item.category === activeCategory);
 
-  const enviarPedido = () => {
-    const numero = "50200000000";
-    let mensaje = "¡Hola! Me gustaría hacer un pedido:%0A%0A";
-    const conteo = {};
-    carrito.forEach(item => {
-      conteo[item.nombre] = (conteo[item.nombre] || 0) + 1;
+  const addToCart = (product) => {
+    setCart((prev) => {
+      const exists = prev.find((item) => item.id === product.id);
+      if (exists) {
+        return prev.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { ...product, quantity: 1 }];
     });
-    Object.entries(conteo).forEach(([nombre, cantidad]) => {
-      const item = MENU.find(m => m.nombre === nombre);
-      mensaje += `• ${cantidad}x ${nombre} (Q${item.precio * cantidad})%0A`;
-    });
-    mensaje += `%0A*Total a pagar: Q${total}*`;
-    window.open(`https://wa.me/${numero}?text=${mensaje}`, '_blank');
   };
 
-  const renderContenido = () => {
-    switch (seccionActiva) {
-      case 'nosotros':
-        return (
-          <div className="space-y-6 animate-fade-in">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-1 bg-gradient-to-b from-amber-500 to-orange-500 rounded-full"></div>
-              <h2 className="text-2xl font-bold text-stone-800">Sobre Nosotros</h2>
-            </div>
-            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/50">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl flex items-center justify-center">
-                  <Coffee className="text-white" size={32} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-stone-800">{INFO_NEGOCIO.nombre}</h3>
-                  <p className="text-stone-500 text-sm">Desde 2018</p>
-                </div>
-              </div>
-              <p className="text-stone-600 leading-relaxed">{INFO_NEGOCIO.descripcion}</p>
-              <div className="mt-6 grid grid-cols-2 gap-4">
-                <div className="bg-amber-50 rounded-xl p-4 text-center">
-                  <p className="text-2xl font-black text-amber-600">6+</p>
-                  <p className="text-sm text-stone-600">Años de experiencia</p>
-                </div>
-                <div className="bg-amber-50 rounded-xl p-4 text-center">
-                  <p className="text-2xl font-black text-amber-600">50K+</p>
-                  <p className="text-sm text-stone-600">Clientes felices</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      case 'contacto':
-        return (
-          <div className="space-y-6 animate-fade-in">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-1 bg-gradient-to-b from-amber-500 to-orange-500 rounded-full"></div>
-              <h2 className="text-2xl font-bold text-stone-800">Contacto</h2>
-            </div>
-            <div className="space-y-4">
-              <a href={`tel:${INFO_NEGOCIO.telefono}`} className="block bg-white/70 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-white/50 flex items-center gap-4 hover:shadow-xl transition-all">
-                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                  <Phone className="text-green-600" size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-stone-500">Teléfono</p>
-                  <p className="font-bold text-stone-800">{INFO_NEGOCIO.telefono}</p>
-                </div>
-              </a>
-              <a href={`mailto:${INFO_NEGOCIO.email}`} className="block bg-white/70 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-white/50 flex items-center gap-4 hover:shadow-xl transition-all">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Mail className="text-blue-600" size={24} />
-                </div>
-                <div>
-                  <p className="text-sm text-stone-500">Email</p>
-                  <p className="font-bold text-stone-800">{INFO_NEGOCIO.email}</p>
-                </div>
-              </a>
-              <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-white/50">
-                <p className="text-sm text-stone-500 mb-3">Redes Sociales</p>
-                <div className="flex gap-3">
-                  <a href={`https://instagram.com/${INFO_NEGOCIO.redes.instagram}`} target="_blank" rel="noopener noreferrer" className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white p-3 rounded-xl flex items-center justify-center gap-2 hover:scale-105 transition-transform">
-                    <Globe size={20} />
-                    <span className="font-medium">Instagram</span>
-                  </a>
-                  <a href={`https://facebook.com/${INFO_NEGOCIO.redes.facebook}`} target="_blank" rel="noopener noreferrer" className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white p-3 rounded-xl flex items-center justify-center gap-2 hover:scale-105 transition-transform">
-                    <MessageCircle size={20} />
-                    <span className="font-medium">Facebook</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      case 'ubicaciones':
-        return (
-          <div className="space-y-6 animate-fade-in">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-1 bg-gradient-to-b from-amber-500 to-orange-500 rounded-full"></div>
-              <h2 className="text-2xl font-bold text-stone-800">Nuestras Ubicaciones</h2>
-            </div>
-            <div className="space-y-4">
-              {INFO_NEGOCIO.ubicaciones.map((ubicacion) => (
-                <div key={ubicacion.direccion} className="bg-white/70 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-white/50">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-                      <MapPinned className="text-amber-600" size={24} />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-bold text-stone-800">{ubicacion.nombre}</h3>
-                      <p className="text-stone-500 text-sm">{ubicacion.direccion}</p>
-                      <div className="flex items-center gap-1 mt-2 text-green-600 text-sm">
-                        <Clock size={14} />
-                        <span>{INFO_NEGOCIO.horarios}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      default:
-        return (
-          <>
-            <div className={`flex items-center gap-3 transition-all duration-500 ${animacionInicial ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0'}`} style={{ transitionDelay: '300ms' }}>
-              <div className="h-8 w-1 bg-gradient-to-b from-amber-500 to-orange-500 rounded-full"></div>
-              <h2 className="text-2xl font-bold text-stone-800">Nuestra Especialidad</h2>
-            </div>
-            
-            <div className="grid gap-4">
-              {MENU.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`group bg-white/70 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-white/50 flex items-center justify-between hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-500 hover:-translate-y-1 text-left w-full ${itemsAnimados.includes(index) ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'}`}
-                  style={{ transitionDelay: `${400 + index * 100}ms` }}
-                  onClick={() => agregarAlCarrito(item)}
-                >
-                  <div className="flex gap-4 items-center">
-                    <div className="relative">
-                      <span className="text-4xl bg-gradient-to-br from-amber-100 to-orange-100 p-3 rounded-2xl block group-hover:scale-110 transition-transform duration-300">{item.img}</span>
-                      <div className="absolute inset-0 bg-amber-400/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-stone-800 text-lg">{item.nombre}</h3>
-                        <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">{item.categoria}</span>
-                      </div>
-                      <p className="text-sm text-stone-500 max-w-[180px] leading-relaxed">{item.desc}</p>
-                      <p className="text-amber-600 font-bold text-lg mt-1">Q{item.precio}.00</p>
-                    </div>
-                  </div>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); agregarAlCarrito(item); }}
-                    className="w-12 h-12 bg-gradient-to-r from-stone-800 to-stone-700 text-white rounded-xl flex items-center justify-center shadow-lg hover:shadow-stone-500/30 hover:scale-110 transition-all duration-300 group-hover:bg-gradient-to-r group-hover:from-amber-600 group-hover:to-orange-600"
-                  >
-                    <Plus size={22} />
-                  </button>
-                </button>
-              ))}
-            </div>
-          </>
-        );
+  const increaseQty = (id) => {
+    setCart((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+      )
+    );
+  };
+
+  const decreaseQty = (id) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const cartCount = useMemo(
+    () => cart.reduce((acc, item) => acc + item.quantity, 0),
+    [cart]
+  );
+
+  const subtotal = useMemo(
+    () => cart.reduce((acc, item) => acc + item.price * item.quantity, 0),
+    [cart]
+  );
+
+  const sendWhatsAppOrder = () => {
+    if (!cart.length) return;
+
+    let message = `Hola, quiero hacer un pedido en ${BUSINESS.name}%0A%0A`;
+
+    if (customerName.trim()) {
+      message += `Nombre: ${customerName.trim()}%0A`;
     }
+
+    message += `Pedido:%0A`;
+
+    cart.forEach((item) => {
+      message += `• ${item.quantity} x ${item.name} — Q${
+        item.price * item.quantity
+      }%0A`;
+    });
+
+    message += `%0ATotal: Q${subtotal}%0A`;
+
+    if (notes.trim()) {
+      message += `Indicaciones: ${notes.trim()}%0A`;
+    }
+
+    message += `%0AGracias. Quedo atento(a) a la confirmación.`;
+
+    window.open(
+      `https://wa.me/${BUSINESS.whatsapp}?text=${message}`,
+      "_blank"
+    );
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100 pb-24">
-      {/* Fondo decorativo */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-amber-200/30 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-orange-200/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+    <div className="min-h-screen bg-[#f7f3ee] text-stone-900">
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute left-[-80px] top-[-80px] h-72 w-72 rounded-full bg-amber-200/30 blur-3xl" />
+        <div className="absolute right-[-100px] top-[180px] h-80 w-80 rounded-full bg-orange-200/20 blur-3xl" />
+        <div className="absolute bottom-[-120px] left-[20%] h-80 w-80 rounded-full bg-rose-100/40 blur-3xl" />
       </div>
 
-      {/* Header */}
-      <header className="relative bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.03%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')] opacity-50"></div>
-        <div className={`relative max-w-2xl mx-auto px-6 py-6 transition-all duration-700 ${animacionInicial ? 'translate-y-0 opacity-100' : '-translate-y-10 opacity-0'}`}>
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-700 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
-                <Coffee className="text-white" size={24} />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight">{INFO_NEGOCIO.nombre}</h1>
-                <p className="text-stone-400 text-xs flex items-center gap-1">
-                  <Clock size={10} /> {INFO_NEGOCIO.horarios}
-                </p>
-              </div>
+      <header className="sticky top-0 z-40 border-b border-white/40 bg-white/75 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-stone-900 text-white shadow-lg">
+              <Coffee size={22} />
             </div>
-            <button 
-              onClick={() => setAbierto(!abierto)}
-              className="relative group p-2 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20 hover:bg-white/20 transition-all duration-300 hover:scale-105"
-            >
-              <ShoppingCart size={22} className="text-white" />
-              {carrito.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-lg animate-bounce">
-                  {carrito.length}
-                </span>
-              )}
-            </button>
+            <div>
+              <h1 className="text-base font-extrabold tracking-tight sm:text-lg">
+                {BUSINESS.name}
+              </h1>
+              <p className="text-xs text-stone-500">{BUSINESS.tagline}</p>
+            </div>
           </div>
+
+          <a
+            href="#pedido"
+            className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:scale-[1.02] hover:bg-stone-800"
+          >
+            <ShoppingBag size={16} />
+            Pedido
+            {cartCount > 0 && (
+              <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-stone-900">
+                {cartCount}
+              </span>
+            )}
+          </a>
         </div>
       </header>
 
-      {/* Info bar */}
-      {seccionActiva === 'inicio' && (
-        <div className="max-w-2xl mx-auto px-4 -mt-2 relative z-10">
-          <div className={`bg-white/80 backdrop-blur-md rounded-2xl p-3 shadow-lg border border-white/50 flex items-center gap-4 transition-all duration-500 ${animacionInicial ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`} style={{ transitionDelay: '200ms' }}>
-            <div className="flex items-center gap-2 text-stone-600">
-              <MapPin size={14} className="text-amber-600" />
-              <span className="text-xs font-medium">{INFO_NEGOCIO.ubicaciones[0].nombre}</span>
+      <main>
+        <section className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-8 sm:px-6 lg:grid-cols-2 lg:px-8 lg:pt-12">
+          <div className="flex flex-col justify-center">
+            <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-3 py-1 text-sm font-medium text-stone-700 shadow-sm">
+              <Sparkles size={14} className="text-amber-600" />
+              Pedidos directos por WhatsApp
             </div>
-            <div className="h-3 w-px bg-stone-200"></div>
-            <div className="flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star key={star} size={12} className="text-amber-400 fill-amber-400" />
-              ))}
-              <span className="text-xs text-stone-600 ml-1 font-medium">4.9</span>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Contenido principal */}
-      <main className="p-4 max-w-2xl mx-auto space-y-6 mt-4 relative">
-        {renderContenido()}
-      </main>
+            <h2 className="max-w-2xl text-4xl font-black leading-tight tracking-tight text-stone-900 sm:text-5xl">
+              Un menú digital que sí se ve
+              <span className="block text-amber-700">premium y vende más</span>
+            </h2>
 
-      {/* Carrito Flotante */}
-      {carrito.length > 0 && (
-        <div className="fixed bottom-20 left-4 right-4 max-w-2xl mx-auto">
-          <div className="bg-white rounded-3xl shadow-2xl shadow-stone-500/20 border border-stone-100 overflow-hidden animate-slide-up">
-            <div className="p-3 bg-gradient-to-r from-stone-800 to-stone-900 flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                  <ShoppingCart size={16} className="text-white" />
-                </div>
-                <span className="text-white/80 text-xs font-medium uppercase tracking-wider">Tu Pedido</span>
+            <p className="mt-5 max-w-xl text-base leading-7 text-stone-600 sm:text-lg">
+              {BUSINESS.description}
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-stone-600">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 shadow-sm">
+                <Clock3 size={16} className="text-amber-700" />
+                {BUSINESS.hours}
               </div>
-              <span className="text-amber-400 font-black text-xl">Q{total}</span>
-            </div>
-            
-            <div className="max-h-24 overflow-y-auto p-3 space-y-1 bg-stone-50/50">
-              {Object.entries(carrito.reduce((acc, item) => {
-                acc[item.nombre] = (acc[item.nombre] || 0) + 1;
-                return acc;
-              }, {})).map(([nombre, cantidad]) => {
-                const item = MENU.find(m => m.nombre === nombre);
-                return (
-                  <div key={nombre} className="flex justify-between items-center group text-sm">
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 bg-amber-100 rounded-lg flex items-center justify-center text-amber-700 font-bold text-xs">{cantidad}</span>
-                      <span className="text-stone-700 font-medium">{nombre}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-stone-500 font-medium">Q{item.precio * cantidad}</span>
-                      <button 
-                        onClick={() => {
-                          const keys = carrito.filter(i => i.nombre === nombre).map(i => i.key);
-                          eliminarDelCarrito(keys[0]);
-                        }}
-                        className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-600 transition-all"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 shadow-sm">
+                <MapPin size={16} className="text-amber-700" />
+                {BUSINESS.address}
+              </div>
             </div>
 
-            <button 
-              onClick={enviarPedido}
-              className="w-full bg-gradient-to-r from-green-500 to-green-600 text-white p-4 font-bold flex items-center justify-center gap-2 hover:from-green-600 hover:to-green-700 transition-all duration-300 hover:shadow-lg hover:shadow-green-500/30 active:scale-[0.98]"
-            >
-              <Send size={18} className="animate-pulse" />
-              <span className="text-base">PEDIR POR WHATSAPP</span>
-            </button>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a
+                href="#menu"
+                className="inline-flex items-center gap-2 rounded-2xl bg-stone-900 px-5 py-3 font-semibold text-white shadow-lg transition hover:translate-y-[-1px] hover:bg-stone-800"
+              >
+                Ver menú
+                <ArrowRight size={18} />
+              </a>
+
+              <a
+                href={`https://wa.me/${BUSINESS.whatsapp}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl border border-stone-300 bg-white px-5 py-3 font-semibold text-stone-800 transition hover:border-stone-900"
+              >
+                <MessageCircle size={18} />
+                Escribir por WhatsApp
+              </a>
+            </div>
+
+            <div className="mt-8 grid grid-cols-3 gap-3 sm:max-w-md">
+              <div className="rounded-2xl bg-white/80 p-4 shadow-sm ring-1 ring-stone-100">
+                <p className="text-2xl font-black text-stone-900">
+                  {BUSINESS.rating}
+                </p>
+                <p className="mt-1 text-sm text-stone-500">Calificación</p>
+              </div>
+              <div className="rounded-2xl bg-white/80 p-4 shadow-sm ring-1 ring-stone-100">
+                <p className="text-2xl font-black text-stone-900">
+                  {BUSINESS.reviews}+
+                </p>
+                <p className="mt-1 text-sm text-stone-500">Reseñas</p>
+              </div>
+              <div className="rounded-2xl bg-white/80 p-4 shadow-sm ring-1 ring-stone-100">
+                <p className="text-2xl font-black text-stone-900">Fast</p>
+                <p className="mt-1 text-sm text-stone-500">Pedido rápido</p>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
 
-      {/* Barra de navegación */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-stone-200 z-50">
-        <div className="max-w-2xl mx-auto flex justify-around items-center p-2">
-          <button 
-            onClick={() => setSeccionActiva('inicio')}
-            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${seccionActiva === 'inicio' ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-stone-600'}`}
-          >
-            <Home size={22} />
-            <span className="text-xs font-medium">Inicio</span>
-          </button>
-          <button 
-            onClick={() => setSeccionActiva('nosotros')}
-            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${seccionActiva === 'nosotros' ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-stone-600'}`}
-          >
-            <Users size={22} />
-            <span className="text-xs font-medium">Nosotros</span>
-          </button>
-          <button 
-            onClick={() => setSeccionActiva('contacto')}
-            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${seccionActiva === 'contacto' ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-stone-600'}`}
-          >
-            <Phone size={22} />
-            <span className="text-xs font-medium">Contacto</span>
-          </button>
-          <button 
-            onClick={() => setSeccionActiva('ubicaciones')}
-            className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${seccionActiva === 'ubicaciones' ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-stone-600'}`}
-          >
-            <MapPinned size={22} />
-            <span className="text-xs font-medium">Ubicaciones</span>
-          </button>
-        </div>
-      </nav>
+          <div className="relative">
+            <div className="absolute -left-4 top-10 hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 size={18} className="text-green-600" />
+                <div>
+                  <p className="text-sm font-bold text-stone-900">
+                    Pedido simplificado
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    Menos fricción, más conversiones
+                  </p>
+                </div>
+              </div>
+            </div>
 
-      <style>{`
-        @keyframes slide-up {
-          from {
-            transform: translateY(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-        @keyframes fade-in {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-slide-up {
-          animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .animate-fade-in {
-          animation: fade-in 0.3s ease-out forwards;
-        }
-      `}</style>
+            <div className="overflow-hidden rounded-[2rem] border border-white/60 bg-white p-3 shadow-2xl shadow-stone-300/40">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="overflow-hidden rounded-[1.5rem]">
+                  <img
+                    src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80"
+                    alt="Café premium"
+                    className="h-72 w-full object-cover sm:h-full"
+                  />
+                </div>
+                <div className="grid gap-3">
+                  <div className="rounded-[1.5rem] bg-stone-900 p-5 text-white">
+                    <div className="mb-4 flex items-center gap-2">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          size={16}
+                          className="fill-amber-400 text-amber-400"
+                        />
+                      ))}
+                    </div>
+                    <h3 className="text-2xl font-black">
+                      Diseño elegante + pedido directo
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-stone-300">
+                      Ideal para cafeterías, panaderías, dark kitchens o negocios
+                      locales que venden por WhatsApp.
+                    </p>
+                  </div>
+
+                  <div className="rounded-[1.5rem] bg-amber-100 p-5">
+                    <div className="flex items-center gap-2 text-amber-900">
+                      <Store size={18} />
+                      <p className="text-sm font-bold uppercase tracking-wide">
+                        Experiencia de marca
+                      </p>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-amber-950/80">
+                      Tu negocio se ve más profesional, transmite confianza y
+                      ayuda a cerrar pedidos sin perder tiempo respondiendo todo
+                      manualmente.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-3xl border border-white/60 bg-white/80 p-5 shadow-sm">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                <Coffee size={22} />
+              </div>
+              <h3 className="font-bold text-stone-900">Menú claro y atractivo</h3>
+              <p className="mt-2 text-sm leading-6 text-stone-600">
+                Fotos, categorías, precios y descripciones con una presentación
+                visual más premium.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-white/60 bg-white/80 p-5 shadow-sm">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                <MessageCircle size={22} />
+              </div>
+              <h3 className="font-bold text-stone-900">Pedido por WhatsApp</h3>
+              <p className="mt-2 text-sm leading-6 text-stone-600">
+                El cliente selecciona productos y envía el pedido ya estructurado
+                en un solo clic.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-white/60 bg-white/80 p-5 shadow-sm">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                <ChefHat size={22} />
+              </div>
+              <h3 className="font-bold text-stone-900">Ideal para negocios reales</h3>
+              <p className="mt-2 text-sm leading-6 text-stone-600">
+                Perfecto para cafeterías, brunch spots, repostería y comercios
+                locales que quieren verse mejor.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="menu"
+          className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+        >
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">
+                Menú
+              </p>
+              <h3 className="mt-2 text-3xl font-black tracking-tight text-stone-900">
+                Descubre nuestras especialidades
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    activeCategory === cat
+                      ? "bg-stone-900 text-white shadow-lg"
+                      : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-stone-400"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredMenu.map((item) => (
+              <article
+                key={item.id}
+                className="group overflow-hidden rounded-[1.8rem] border border-white/60 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-stone-200"
+              >
+                <div className="relative">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-stone-800 shadow">
+                    {item.badge}
+                  </div>
+                </div>
+
+                <div className="p-5">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-700">
+                        {item.category}
+                      </p>
+                      <h4 className="text-xl font-black tracking-tight text-stone-900">
+                        {item.name}
+                      </h4>
+                    </div>
+                    <span className="rounded-2xl bg-amber-50 px-3 py-2 text-sm font-black text-amber-700">
+                      Q{item.price}
+                    </span>
+                  </div>
+
+                  <p className="text-sm leading-6 text-stone-600">
+                    {item.description}
+                  </p>
+
+                  <button
+                    onClick={() => addToCart(item)}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-900 px-4 py-3 font-semibold text-white transition hover:bg-amber-700"
+                  >
+                    <Plus size={18} />
+                    Agregar al pedido
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="rounded-[2rem] bg-stone-900 px-6 py-10 text-white sm:px-8">
+            <div className="grid gap-8 lg:grid-cols-2">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
+                  ¿Por qué elegirnos?
+                </p>
+                <h3 className="mt-2 text-3xl font-black tracking-tight">
+                  Más que café: una experiencia rápida, simple y bonita
+                </h3>
+                <p className="mt-4 max-w-xl text-sm leading-7 text-stone-300 sm:text-base">
+                  Un buen sitio no solo informa. También transmite marca,
+                  confianza y hace que el cliente llegue más rápido al pedido.
+                </p>
+
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {[
+                    "Diseño moderno y atractivo",
+                    "Pedido directo por WhatsApp",
+                    "Carga rápida en celular",
+                    "Ideal para presentar menú y promociones",
+                  ].map((feature) => (
+                    <div
+                      key={feature}
+                      className="flex items-start gap-3 rounded-2xl bg-white/5 p-4"
+                    >
+                      <CheckCircle2 className="mt-0.5 text-amber-400" size={18} />
+                      <p className="text-sm text-stone-200">{feature}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-4">
+                {TESTIMONIALS.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-3xl border border-white/10 bg-white/5 p-5"
+                  >
+                    <Quote size={18} className="text-amber-400" />
+                    <p className="mt-3 text-sm leading-7 text-stone-200">
+                      {item.text}
+                    </p>
+                    <p className="mt-3 text-sm font-bold text-white">
+                      {item.name}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="pedido"
+          className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+        >
+          <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="rounded-[2rem] border border-white/60 bg-white/85 p-6 shadow-sm">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">
+                Pedido
+              </p>
+              <h3 className="mt-2 text-3xl font-black tracking-tight text-stone-900">
+                Finaliza tu pedido en segundos
+              </h3>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-stone-600 sm:text-base">
+                Agrega tus productos, escribe tu nombre y cualquier indicación
+                especial. Luego envíalo directamente por WhatsApp.
+              </p>
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-stone-700">
+                    Tu nombre
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ej. Lucía"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-stone-900 focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-stone-700">
+                    Teléfono de contacto
+                  </label>
+                  <input
+                    type="text"
+                    defaultValue={BUSINESS.phone}
+                    className="w-full rounded-2xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-500 outline-none"
+                    disabled
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label className="mb-2 block text-sm font-semibold text-stone-700">
+                  Indicaciones especiales
+                </label>
+                <textarea
+                  rows="4"
+                  placeholder="Ej. sin azúcar, recoger a las 4:30 PM, etc."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none transition focus:border-stone-900 focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <aside className="rounded-[2rem] border border-white/60 bg-white p-6 shadow-xl shadow-stone-200/50">
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-700">
+                    Resumen
+                  </p>
+                  <h4 className="mt-1 text-2xl font-black text-stone-900">
+                    Tu carrito
+                  </h4>
+                </div>
+                <div className="rounded-2xl bg-stone-900 px-3 py-2 text-sm font-bold text-white">
+                  {cartCount} item{cartCount === 1 ? "" : "s"}
+                </div>
+              </div>
+
+              {cart.length === 0 ? (
+                <div className="rounded-3xl bg-stone-50 p-6 text-center">
+                  <ShoppingBag className="mx-auto text-stone-400" size={36} />
+                  <p className="mt-3 font-semibold text-stone-700">
+                    Tu carrito está vacío
+                  </p>
+                  <p className="mt-1 text-sm text-stone-500">
+                    Agrega productos del menú para comenzar tu pedido.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-3">
+                    {cart.map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-3xl border border-stone-100 bg-stone-50 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-bold text-stone-900">{item.name}</p>
+                            <p className="text-sm text-stone-500">
+                              Q{item.price} c/u
+                            </p>
+                          </div>
+                          <p className="font-black text-stone-900">
+                            Q{item.price * item.quantity}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between">
+                          <div className="inline-flex items-center rounded-full border border-stone-200 bg-white">
+                            <button
+                              onClick={() => decreaseQty(item.id)}
+                              className="px-3 py-2 text-stone-700 transition hover:bg-stone-100"
+                            >
+                              <Minus size={16} />
+                            </button>
+                            <span className="min-w-[40px] text-center text-sm font-bold">
+                              {item.quantity}
+                            </span>
+                            <button
+                              onClick={() => increaseQty(item.id)}
+                              className="px-3 py-2 text-stone-700 transition hover:bg-stone-100"
+                            >
+                              <Plus size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-5 border-t border-dashed border-stone-200 pt-5">
+                    <div className="flex items-center justify-between text-sm text-stone-600">
+                      <span>Subtotal</span>
+                      <span>Q{subtotal}</span>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between text-lg font-black text-stone-900">
+                      <span>Total</span>
+                      <span>Q{subtotal}</span>
+                    </div>
+
+                    <button
+                      onClick={sendWhatsAppOrder}
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-green-600 px-4 py-4 font-bold text-white shadow-lg shadow-green-200 transition hover:bg-green-700"
+                    >
+                      <Send size={18} />
+                      Enviar pedido por WhatsApp
+                    </button>
+                  </div>
+                </>
+              )}
+            </aside>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+          <div className="grid gap-4 rounded-[2rem] border border-white/60 bg-white/80 p-6 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+            <a
+              href={`tel:${BUSINESS.phone}`}
+              className="rounded-3xl bg-stone-50 p-5 transition hover:bg-stone-100"
+            >
+              <Phone size={20} className="text-amber-700" />
+              <p className="mt-3 text-sm text-stone-500">Teléfono</p>
+              <p className="font-bold text-stone-900">{BUSINESS.phone}</p>
+            </a>
+
+            <a
+              href={`https://instagram.com/${BUSINESS.instagram}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-3xl bg-stone-50 p-5 transition hover:bg-stone-100"
+            >
+              <Globe size={20} className="text-amber-700" />
+              <p className="mt-3 text-sm text-stone-500">Instagram</p>
+              <p className="font-bold text-stone-900">@{BUSINESS.instagram}</p>
+            </a>
+
+            <a
+              href={`https://facebook.com/${BUSINESS.facebook}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-3xl bg-stone-50 p-5 transition hover:bg-stone-100"
+            >
+              <MessageCircle size={20} className="text-amber-700" />
+              <p className="mt-3 text-sm text-stone-500">Facebook</p>
+              <p className="font-bold text-stone-900">{BUSINESS.facebook}</p>
+            </a>
+
+            <div className="rounded-3xl bg-stone-50 p-5">
+              <MapPin size={20} className="text-amber-700" />
+              <p className="mt-3 text-sm text-stone-500">Ubicación</p>
+              <p className="font-bold text-stone-900">{BUSINESS.address}</p>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
-
-export default App;
